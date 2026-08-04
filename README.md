@@ -48,9 +48,18 @@ python3 -m http.server 8000
 
 ## Publicar en GitHub Pages
 
-En **Settings → Pages** del repositorio, elegir *Deploy from a branch*, la rama
-que contiene este código y la carpeta `/ (root)`. El sitio queda publicado en
-`https://<usuario>.github.io/tributa-landing/`.
+En **Settings → Pages**, elegir *Deploy from a branch*, la rama que contiene
+este código y una de las dos carpetas:
+
+- `/ (root)` — sirve el `index.html` de la raíz
+- `/docs` — sirve `docs/index.html`
+
+Ambas opciones funcionan: `docs/index.html` es una copia idéntica de
+`index.html`, para que la publicación no dependa de cuál de las dos carpetas
+permita elegir la interfaz de GitHub. Una vez elegida una, se puede borrar la
+otra copia para no mantener el archivo duplicado.
+
+El sitio queda publicado en `https://<usuario>.github.io/tributa-landing/`.
 
 ## Aviso
 

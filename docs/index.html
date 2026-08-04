@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tributa — Paga tus impuestos en minutos</title>
+<meta name="description" content="Tributa reune el calculo, el pago y el comprobante de tus obligaciones tributarias en un solo flujo. Proyecto de demostracion.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tributa — Paga tus impuestos en minutos">
+<meta property="og:description" content="Tributa reune el calculo, el pago y el comprobante de tus obligaciones tributarias en un solo flujo. Proyecto de demostracion.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231f6f4a'/><rect x='26' y='30' width='48' height='9' rx='4' fill='%23fff'/><rect x='26' y='52' width='48' height='9' rx='4' fill='%23fff'/></svg>">
+</head>
+<body>
+<style>
+/* =========================================================
+   Tributa — Landing page
+   Estilo: minimalista, mucho aire, un solo color de acento
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg:        #ffffff;
+  --bg-alt:    #f7f7f5;
+  --ink:       #14161a;
+  --ink-soft:  #5b6169;
+  --ink-faint: #8b9199;
+  --line:      #e6e5e1;
+  --accent:    #1f6f4a;
+  --accent-sf: #eaf3ee;
+  --warn:      #b4551f;
+  --on-accent: #ffffff;
+
+  --radius:    14px;
+  --radius-sm: 9px;
+  --maxw:      1120px;
+  --pad:       24px;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* Tema oscuro: preferencia del sistema + selector explícito del visor.
+   Ambos definen los mismos tokens; los componentes nunca se estilan aquí. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #0e100f;
+    --bg-alt:    #141715;
+    --ink:       #f2f3f1;
+    --ink-soft:  #a7aeaa;
+    --ink-faint: #757c78;
+    --line:      #262a28;
+    --accent:    #57c48c;
+    --accent-sf: #14251c;
+    --warn:      #d98a55;
+    --on-accent: #0e100f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:        #0e100f;
+  --bg-alt:    #141715;
+  --ink:       #f2f3f1;
+  --ink-soft:  #a7aeaa;
+  --ink-faint: #757c78;
+  --line:      #262a28;
+  --accent:    #57c48c;
+  --accent-sf: #14251c;
+  --warn:      #d98a55;
+  --on-accent: #0e100f;
+}
+
+:root[data-theme="light"] {
+  --bg:        #ffffff;
+  --bg-alt:    #f7f7f5;
+  --ink:       #14161a;
+  --ink-soft:  #5b6169;
+  --ink-faint: #8b9199;
+  --line:      #e6e5e1;
+  --accent:    #1f6f4a;
+  --accent-sf: #eaf3ee;
+  --warn:      #b4551f;
+  --on-accent: #ffffff;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.container--narrow { max-width: 760px; }
+
+.section { padding: 112px 0; }
+.section--alt { background: var(--bg-alt); }
+
+.section__head { max-width: 640px; margin-bottom: 64px; }
+.section__title {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.section__sub { color: var(--ink-soft); font-size: 18px; }
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .18s var(--ease), background .18s var(--ease),
+              border-color .18s var(--ease), opacity .18s var(--ease);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn--primary  { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { opacity: .9; }
+
+.btn--outline  { border-color: var(--line); }
+.btn--outline:hover { border-color: var(--ink); }
+
+.btn--ghost    { color: var(--ink-soft); }
+.btn--ghost:hover { color: var(--ink); }
+
+.btn--quiet    { color: var(--ink); }
+.btn--quiet:hover { color: var(--accent); }
+
+.btn--lg   { padding: 14px 26px; font-size: 16px; }
+.btn--full { width: 100%; }
+
+/* ---------- Aviso de demostración ---------- */
+.demo-banner {
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: center;
+  padding: 10px 0;
+}
+.demo-banner strong { font-weight: 600; }
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .25s var(--ease);
+}
+.nav.is-scrolled { border-bottom-color: var(--line); }
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: 68px;
+}
+
+.logo { display: inline-flex; align-items: center; gap: 9px; }
+.logo__mark {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  background: var(--accent);
+  position: relative;
+}
+.logo__mark::after {
+  content: "";
+  position: absolute;
+  inset: 5px 5px auto 5px;
+  height: 2px;
+  background: var(--bg);
+  box-shadow: 0 4px 0 var(--bg);
+}
+.logo__text { font-weight: 600; letter-spacing: -0.02em; font-size: 17px; }
+
+.nav__links { display: flex; gap: 28px; }
+.nav__links a {
+  font-size: 15px;
+  color: var(--ink-soft);
+  transition: color .18s var(--ease);
+}
+.nav__links a:hover { color: var(--ink); }
+
+.nav__actions { display: flex; align-items: center; gap: 8px; }
+
+.nav__toggle {
+  display: none;
+  width: 40px; height: 40px;
+  background: none; border: 0; cursor: pointer;
+  flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+.nav__toggle span {
+  display: block; width: 20px; height: 1.5px;
+  background: var(--ink);
+  transition: transform .22s var(--ease), opacity .22s var(--ease);
+}
+.nav__toggle[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.nav__toggle[aria-expanded="true"] span:last-child  { transform: translateY(-3.25px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero { padding: 96px 0 40px; text-align: center; }
+
+.hero__title {
+  font-size: clamp(38px, 6.4vw, 68px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+.hero__title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero__sub {
+  max-width: 560px;
+  margin: 0 auto 34px;
+  font-size: 19px;
+  color: var(--ink-soft);
+}
+
+.hero__actions {
+  display: flex; flex-wrap: wrap;
+  gap: 12px; justify-content: center;
+  margin-bottom: 18px;
+}
+
+.hero__note { font-size: 14px; color: var(--ink-faint); margin-bottom: 72px; }
+
+/* ---------- Mock de producto ---------- */
+.mock {
+  max-width: 880px;
+  margin: 0 auto;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 24px 60px -32px rgba(0,0,0,.28);
+}
+
+.mock__bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-alt);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.mock__url {
+  margin-left: 14px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.mock__body { padding: 28px; }
+
+.mock__head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 28px;
+}
+.mock__label { font-size: 13.5px; color: var(--ink-faint); }
+.mock__amount {
+  font-size: clamp(28px, 4.4vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.pill {
+  font-size: 12.5px; font-weight: 500;
+  padding: 5px 12px; border-radius: 999px;
+  white-space: nowrap;
+}
+.pill--ok { background: var(--accent-sf); color: var(--accent); }
+
+.mock__list { border-top: 1px solid var(--line); }
+
+.mock__row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mock__row.is-done { opacity: .55; }
+
+.mock__ico {
+  display: grid; place-items: center;
+  width: 44px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+}
+.mock__name { display: flex; flex-direction: column; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.mock__name small { font-size: 13px; font-weight: 400; color: var(--ink-faint); }
+.mock__val { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.tag {
+  font-size: 12px; padding: 4px 10px;
+  border-radius: 999px; white-space: nowrap;
+}
+.tag--pending { background: var(--bg-alt); color: var(--ink-soft); border: 1px solid var(--line); }
+.tag--done    { background: var(--accent-sf); color: var(--accent); }
+
+.mock__foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-top: 20px;
+  font-size: 13.5px; color: var(--ink-faint);
+}
+.mock__cta {
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14px; font-weight: 500;
+}
+
+/* ---------- Métricas ---------- */
+.stats { padding: 72px 0; border-block: 1px solid var(--line); }
+.stats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+}
+.stat__num {
+  font-size: clamp(32px, 4.5vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.stat__num span { font-size: .5em; color: var(--accent); margin-left: 2px; }
+.stat__txt { font-size: 14.5px; color: var(--ink-soft); margin-top: 6px; max-width: 200px; }
+.stats__note {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-faint);
+  max-width: 520px;
+}
+
+/* ---------- Pasos ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  counter-reset: step;
+}
+.step { position: relative; padding-top: 28px; border-top: 1px solid var(--line); }
+.step__num {
+  display: block;
+  font-size: 13px; font-weight: 500;
+  letter-spacing: .1em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.step__title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 10px; }
+.step__txt { color: var(--ink-soft); font-size: 16px; }
+
+/* ---------- Grid de features ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.card {
+  padding: 32px 28px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform .22s var(--ease), border-color .22s var(--ease);
+}
+.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.card__ico {
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-sf);
+  color: var(--accent);
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+.card__title { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 8px; }
+.card__txt { font-size: 15.5px; color: var(--ink-soft); }
+
+/* ---------- Comparativa ---------- */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.compare__col {
+  padding: 36px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.compare__col--after { background: var(--accent-sf); border-color: transparent; }
+.compare__title { font-size: 17px; font-weight: 600; margin-bottom: 22px; }
+.compare__col--after .compare__title { color: var(--accent); }
+
+.compare__list li {
+  position: relative;
+  padding-left: 30px;
+  padding-block: 11px;
+  font-size: 16px;
+  color: var(--ink-soft);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.compare__list li:first-child { border-top: 0; }
+.compare__list li::before {
+  content: "×";
+  position: absolute; left: 4px; top: 10px;
+  color: var(--warn);
+  font-size: 17px;
+}
+.compare__col--after .compare__list li { color: var(--ink); }
+.compare__col--after .compare__list li::before { content: "✓"; color: var(--accent); font-size: 14px; top: 11px; }
+
+/* ---------- Simulador ---------- */
+.sim {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 20px;
+  align-items: stretch;
+}
+.sim__controls {
+  padding: 40px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 32px; justify-content: center;
+}
+.field { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; }
+.field label { font-size: 15px; color: var(--ink-soft); order: 1; }
+.field output {
+  font-size: 15px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right; min-width: 92px;
+  order: 2;
+}
+.field input[type="range"] { grid-column: 1 / -1; order: 3; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 3px;
+  background: var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg);
+  box-shadow: 0 1px 6px rgba(0,0,0,.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--bg);
+}
+
+.sim__result {
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+.sim__label { font-size: 14px; opacity: .65; }
+.sim__amount {
+  font-size: clamp(36px, 5.4vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.sim__detail { font-size: 15px; opacity: .75; margin-bottom: 8px; }
+.sim__detail strong { opacity: 1; }
+.sim__result .btn--primary { background: var(--bg); color: var(--ink); }
+
+/* ---------- Testimonios ---------- */
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.quote {
+  padding: 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 26px;
+}
+.quote blockquote { font-size: 16.5px; letter-spacing: -0.01em; }
+.quote blockquote::before { content: "“"; color: var(--accent); font-size: 26px; line-height: 0; margin-right: 2px; }
+.quote figcaption { display: flex; align-items: center; gap: 12px; }
+.quote__avatar {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; flex: 0 0 38px;
+  border-radius: 50%;
+  background: var(--accent-sf);
+  color: var(--accent);
+  font-size: 13px; font-weight: 600;
+}
+.quote figcaption span:last-child { display: flex; flex-direction: column; line-height: 1.35; }
+.quote figcaption strong { font-size: 15px; font-weight: 600; }
+.quote figcaption small { font-size: 13.5px; color: var(--ink-faint); }
+
+/* ---------- Precios ---------- */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.plan {
+  position: relative;
+  padding: 36px 30px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.plan--featured { border-color: var(--accent); box-shadow: 0 20px 50px -34px var(--accent); }
+.plan__badge {
+  position: absolute; top: -12px; left: 30px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 12px; font-weight: 500;
+  padding: 4px 12px; border-radius: 999px;
+}
+
+.plan__name { font-size: 16px; font-weight: 600; }
+.plan__price {
+  font-size: 36px; font-weight: 600;
+  letter-spacing: -0.035em; line-height: 1.1;
+}
+.plan__price span { font-size: 15px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0; }
+.plan__txt { font-size: 15px; color: var(--ink-soft); }
+.plan__list { display: flex; flex-direction: column; gap: 10px; margin-block: 4px 8px; flex: 1; }
+.plan__list li {
+  position: relative; padding-left: 24px;
+  font-size: 15px; color: var(--ink-soft);
+}
+.plan__list li::before {
+  content: "✓"; position: absolute; left: 0;
+  color: var(--accent); font-size: 13px;
+}
+
+/* ---------- FAQ ---------- */
+.faq { border-top: 1px solid var(--line); }
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 24px 40px 24px 0;
+  font-size: 17px; font-weight: 500;
+  letter-spacing: -0.015em;
+  position: relative;
+  transition: color .18s var(--ease);
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:hover { color: var(--accent); }
+.faq__item summary::after {
+  content: "+";
+  position: absolute; right: 4px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px; font-weight: 300;
+  color: var(--ink-faint);
+  transition: transform .22s var(--ease);
+}
+.faq__item[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.faq__item p {
+  padding: 0 40px 26px 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  max-width: 640px;
+}
+
+/* ---------- CTA final ---------- */
+.cta { padding: 120px 0; background: var(--bg-alt); border-top: 1px solid var(--line); }
+.cta__inner { text-align: center; max-width: 640px; }
+.cta__title {
+  font-size: clamp(30px, 4.6vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 18px;
+}
+.cta__sub { color: var(--ink-soft); font-size: 18px; margin-bottom: 32px; }
+
+.cta__form {
+  display: flex; gap: 8px;
+  max-width: 440px; margin: 0 auto 12px;
+}
+.cta__form input {
+  flex: 1;
+  padding: 13px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 15px;
+  outline: none;
+  transition: border-color .18s var(--ease);
+}
+.cta__form input:focus { border-color: var(--accent); }
+.cta__form input::placeholder { color: var(--ink-faint); }
+
+.cta__msg { font-size: 14px; min-height: 20px; color: var(--accent); }
+.cta__msg.is-error { color: var(--warn); }
+.cta__note { font-size: 13.5px; color: var(--ink-faint); }
+
+/* ---------- Footer ---------- */
+.footer { padding: 72px 0 32px; }
+.footer__inner {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr;
+  gap: 48px;
+  padding-bottom: 48px;
+}
+.footer__brand p { font-size: 15px; color: var(--ink-soft); margin-top: 14px; max-width: 260px; }
+
+.footer__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.footer__cols h4 { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.footer__cols div { display: flex; flex-direction: column; gap: 9px; }
+.footer__cols a {
+  font-size: 14.5px; color: var(--ink-soft);
+  transition: color .18s var(--ease);
+}
+.footer__cols a:hover { color: var(--accent); }
+
+.footer__bottom {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-faint);
+}
+
+/* ---------- Animación de entrada ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 960px) {
+  .stats__grid   { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .steps         { grid-template-columns: 1fr; gap: 32px; }
+  .grid,
+  .quotes,
+  .plans         { grid-template-columns: repeat(2, 1fr); }
+  .plans .plan--featured { order: -1; grid-column: 1 / -1; }
+  .sim           { grid-template-columns: 1fr; }
+  .footer__inner { grid-template-columns: 1fr; gap: 40px; }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .section { padding: 80px 0; }
+
+  .nav__links {
+    position: absolute;
+    top: 68px; left: 0; right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 8px var(--pad) 20px;
+    display: none;
+  }
+  .nav__links.is-open { display: flex; }
+  .nav__links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .nav__links a:last-child { border-bottom: 0; }
+  .nav__actions .btn--ghost { display: none; }
+  .nav__toggle { display: flex; }
+
+  .hero { padding-top: 64px; }
+  .hero__note { margin-bottom: 52px; }
+  .hero__actions .btn { flex: 1 1 100%; }
+
+  .mock__body { padding: 20px; }
+  .mock__row  { grid-template-columns: 40px 1fr auto; gap: 12px; }
+  .mock__ico  { width: 40px; }
+  .mock__row .tag { grid-column: 2 / -1; justify-self: start; }
+  .mock__foot { flex-direction: column; align-items: flex-start; gap: 14px; }
+
+  .grid, .quotes, .plans, .compare { grid-template-columns: 1fr; }
+  .plans .plan--featured { order: 0; }
+
+  .sim__controls, .sim__result { padding: 28px 24px; }
+  .compare__col { padding: 28px 24px; }
+
+  .cta { padding: 88px 0; }
+  .cta__form { flex-direction: column; }
+  .cta__form .btn { width: 100%; }
+
+  .footer__cols { grid-template-columns: repeat(2, 1fr); }
+  .footer__bottom { flex-direction: column; }
+}
+
+@media (max-width: 420px) {
+  .stats__grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ============ AVISO DE DEMOSTRACIÓN ============ -->
+  <div class="demo-banner">
+    <p class="container">
+      <strong>Proyecto de demostración.</strong> Tributa es una marca ficticia:
+      las cifras y precios de esta página son ilustrativos.
+    </p>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#" class="logo" aria-label="Tributa, inicio">
+        <span class="logo__mark" aria-hidden="true"></span>
+        <span class="logo__text">Tributa</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Navegación principal">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#soluciones">Soluciones</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#precios">Precios</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+
+      <div class="nav__actions">
+        <a href="#" class="btn btn--ghost">Ingresar</a>
+        <a href="#cta" class="btn btn--primary">Empezar gratis</a>
+      </div>
+
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <p class="eyebrow reveal">Pagos tributarios simplificados</p>
+
+        <h1 class="hero__title reveal">
+          Paga tus impuestos<br />
+          en minutos, <em>no en trámites</em>.
+        </h1>
+
+        <p class="hero__sub reveal">
+          Tributa reúne el cálculo, el pago y el comprobante de tus obligaciones
+          tributarias en un solo flujo. Una pantalla, tres pasos, cero filas.
+        </p>
+
+        <div class="hero__actions reveal">
+          <a href="#cta" class="btn btn--primary btn--lg">Crear cuenta gratis</a>
+          <a href="#como-funciona" class="btn btn--quiet btn--lg">Ver cómo funciona →</a>
+        </div>
+
+        <p class="hero__note reveal">Sin costo de instalación · Sin permanencia · Listo en 5 minutos</p>
+
+        <!-- Mock de producto -->
+        <div class="mock reveal" role="img" aria-label="Vista previa del panel de Tributa mostrando obligaciones tributarias del mes">
+          <div class="mock__bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="mock__url">app.tributa.co / panel</span>
+          </div>
+          <div class="mock__body">
+            <div class="mock__head">
+              <div>
+                <p class="mock__label">Total por pagar · Julio</p>
+                <p class="mock__amount">$ 1.284.500</p>
+              </div>
+              <span class="pill pill--ok">3 al día</span>
+            </div>
+
+            <ul class="mock__list">
+              <li class="mock__row">
+                <span class="mock__ico" aria-hidden="true">IVA</span>
+                <span class="mock__name">Declaración bimestral<small>Vence en 6 días</small></span>
+                <span class="mock__val">$ 842.000</span>
+                <span class="tag tag--pending">Por pagar</span>
+              </li>
+              <li class="mock__row">
+                <span class="mock__ico" aria-hidden="true">RTE</span>
+                <span class="mock__name">Retención en la fuente<small>Vence en 11 días</small></span>
+                <span class="mock__val">$ 312.500</span>
+                <span class="tag tag--pending">Por pagar</span>
+              </li>
+              <li class="mock__row is-done">
+                <span class="mock__ico" aria-hidden="true">ICA</span>
+                <span class="mock__name">Industria y comercio<small>Pagado el 12 de julio</small></span>
+                <span class="mock__val">$ 130.000</span>
+                <span class="tag tag--done">Pagado ✓</span>
+              </li>
+            </ul>
+
+            <div class="mock__foot">
+              <span>Comprobantes archivados automáticamente</span>
+              <span class="mock__cta">Pagar todo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MÉTRICAS ============ -->
+    <section class="stats">
+      <div class="container">
+        <div class="stats__grid">
+          <div class="stat reveal">
+            <p class="stat__num">-82<span>%</span></p>
+            <p class="stat__txt">menos tiempo por declaración</p>
+          </div>
+          <div class="stat reveal">
+            <p class="stat__num">4<span>min</span></p>
+            <p class="stat__txt">promedio para completar un pago</p>
+          </div>
+          <div class="stat reveal">
+            <p class="stat__num">0<span></span></p>
+            <p class="stat__txt">vencimientos sin alerta previa</p>
+          </div>
+          <div class="stat reveal">
+            <p class="stat__num">3<span></span></p>
+            <p class="stat__txt">pasos de principio a fin</p>
+          </div>
+        </div>
+        <p class="stats__note reveal">
+          Objetivos de diseño del producto, usados como ejemplo en esta
+          demostración. No son resultados medidos.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ CÓMO FUNCIONA ============ -->
+    <section id="como-funciona" class="section">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">Cómo funciona</p>
+          <h2 class="section__title">Tres pasos. Nada más.</h2>
+          <p class="section__sub">
+            Diseñamos el proceso para que cualquier persona lo entienda sin manual,
+            sin asesor y sin volver a empezar.
+          </p>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step__num">01</span>
+            <h3 class="step__title">Conecta</h3>
+            <p class="step__txt">
+              Ingresas tu NIT o cédula una sola vez. Tributa identifica qué impuestos
+              te corresponden y cuándo vencen.
+            </p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">02</span>
+            <h3 class="step__title">Revisa</h3>
+            <p class="step__txt">
+              Calculamos el valor con las tarifas vigentes y te lo mostramos en
+              lenguaje claro. Tú confirmas: sin casillas ni códigos.
+            </p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">03</span>
+            <h3 class="step__title">Paga</h3>
+            <p class="step__txt">
+              Pagas con PSE, tarjeta o transferencia. El comprobante queda guardado
+              y disponible para siempre.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SOLUCIONES / FEATURES ============ -->
+    <section id="soluciones" class="section section--alt">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">Soluciones</p>
+          <h2 class="section__title">Todo lo tributario, en un solo lugar</h2>
+          <p class="section__sub">
+            Menos herramientas sueltas, menos correos, menos incertidumbre sobre
+            si algo quedó pendiente.
+          </p>
+        </header>
+
+        <div class="grid">
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">◷</span>
+            <h3 class="card__title">Calendario tributario</h3>
+            <p class="card__txt">
+              Todos tus vencimientos en una sola vista, con alertas por correo y
+              WhatsApp antes de cada fecha límite.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">∑</span>
+            <h3 class="card__title">Cálculo automático</h3>
+            <p class="card__txt">
+              El sistema aplica tarifas, bases y deducciones vigentes. Tú solo
+              revisas el resultado antes de confirmar.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">⇄</span>
+            <h3 class="card__title">Pago en un clic</h3>
+            <p class="card__txt">
+              PSE, tarjeta débito o crédito y transferencia bancaria. Paga una
+              obligación o todas juntas en un mismo movimiento.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">⌸</span>
+            <h3 class="card__title">Archivo permanente</h3>
+            <p class="card__txt">
+              Cada comprobante se guarda con su declaración asociada. Descarga el
+              historial completo cuando lo necesites.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">⚑</span>
+            <h3 class="card__title">Alertas de riesgo</h3>
+            <p class="card__txt">
+              Te avisamos si un valor se sale del patrón habitual o si una
+              obligación quedó sin soporte.
+            </p>
+          </article>
+
+          <article class="card reveal">
+            <span class="card__ico" aria-hidden="true">⌘</span>
+            <h3 class="card__title">Multiempresa</h3>
+            <p class="card__txt">
+              Administra varios NIT desde un mismo panel, con permisos separados
+              para tu equipo y tu contador.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPARATIVA ============ -->
+    <section class="section">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">El cambio</p>
+          <h2 class="section__title">Antes y después</h2>
+        </header>
+
+        <div class="compare">
+          <div class="compare__col compare__col--before reveal">
+            <h3 class="compare__title">Sin Tributa</h3>
+            <ul class="compare__list">
+              <li>Formularios con decenas de casillas sin explicación</li>
+              <li>Vencimientos anotados en un cuaderno o en la memoria</li>
+              <li>Cálculos en hojas de cálculo que nadie audita</li>
+              <li>Comprobantes dispersos entre correos y carpetas</li>
+              <li>Sanciones por presentar un día tarde</li>
+            </ul>
+          </div>
+
+          <div class="compare__col compare__col--after reveal">
+            <h3 class="compare__title">Con Tributa</h3>
+            <ul class="compare__list">
+              <li>Preguntas en lenguaje claro, una a la vez</li>
+              <li>Calendario con alertas automáticas anticipadas</li>
+              <li>Cálculo verificado con la normativa vigente</li>
+              <li>Historial ordenado y descargable en un clic</li>
+              <li>Confirmación de pago inmediata y trazable</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIMULADOR ============ -->
+    <section id="simulador" class="section section--alt">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">Simulador</p>
+          <h2 class="section__title">¿Cuánto tiempo recuperas al año?</h2>
+          <p class="section__sub">
+            Mueve los controles y mira el impacto real de automatizar tus pagos
+            tributarios.
+          </p>
+        </header>
+
+        <div class="sim reveal">
+          <div class="sim__controls">
+            <div class="field">
+              <label for="declaraciones">Declaraciones al mes</label>
+              <input type="range" id="declaraciones" min="1" max="40" value="8" />
+              <output id="declaracionesOut">8</output>
+            </div>
+
+            <div class="field">
+              <label for="horas">Horas por declaración</label>
+              <input type="range" id="horas" min="0.5" max="8" step="0.5" value="2.5" />
+              <output id="horasOut">2,5 h</output>
+            </div>
+
+            <div class="field">
+              <label for="costo">Costo de la hora de trabajo</label>
+              <input type="range" id="costo" min="10000" max="200000" step="5000" value="45000" />
+              <output id="costoOut">$ 45.000</output>
+            </div>
+          </div>
+
+          <div class="sim__result">
+            <p class="sim__label">Ahorro estimado al año</p>
+            <p class="sim__amount" id="ahorro">$ 0</p>
+            <p class="sim__detail">
+              Equivale a <strong id="horasAhorro">0</strong> horas devueltas a tu
+              operación, calculadas sobre una reducción del 82&nbsp;% del tiempo
+              por declaración.
+            </p>
+            <a href="#cta" class="btn btn--primary btn--full">Empezar a ahorrar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIOS ============ -->
+    <section class="section">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">Ejemplos de uso</p>
+          <h2 class="section__title">Para quién está pensado</h2>
+          <p class="section__sub">
+            Situaciones ilustrativas que muestran cómo encajaría Tributa en
+            distintos perfiles. No son testimonios de clientes reales.
+          </p>
+        </header>
+
+        <div class="quotes">
+          <figure class="quote reveal">
+            <blockquote>
+              El cierre tributario deja de repartirse entre correos y hojas de
+              cálculo: las obligaciones del mes y sus comprobantes quedan en una
+              sola vista.
+            </blockquote>
+            <figcaption>
+              <span class="quote__avatar" aria-hidden="true">◧</span>
+              <span><strong>Áreas financieras</strong><small>Empresas con equipo contable propio</small></span>
+            </figcaption>
+          </figure>
+
+          <figure class="quote reveal">
+            <blockquote>
+              Para quien nunca entendió los formularios: el sistema pregunta en
+              lenguaje corriente, calcula el valor y deja el pago hecho en el
+              mismo flujo.
+            </blockquote>
+            <figcaption>
+              <span class="quote__avatar" aria-hidden="true">◔</span>
+              <span><strong>Independientes</strong><small>Personas naturales sin asesor fijo</small></span>
+            </figcaption>
+          </figure>
+
+          <figure class="quote reveal">
+            <blockquote>
+              Varios NIT administrados desde un mismo panel, con alertas
+              anticipadas que permiten repartir la carga del mes en lugar de
+              concentrarla en la fecha límite.
+            </blockquote>
+            <figcaption>
+              <span class="quote__avatar" aria-hidden="true">◩</span>
+              <span><strong>Estudios contables</strong><small>Firmas que llevan varias empresas</small></span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRECIOS ============ -->
+    <section id="precios" class="section section--alt">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">Precios</p>
+          <h2 class="section__title">Claros, como debería ser todo</h2>
+          <p class="section__sub">
+            Sin cargos ocultos ni cláusulas de permanencia.
+            Los valores son de ejemplo y no corresponden a una tarifa vigente.
+          </p>
+        </header>
+
+        <div class="plans">
+          <article class="plan reveal">
+            <h3 class="plan__name">Personal</h3>
+            <p class="plan__price">$ 0<span>/mes</span></p>
+            <p class="plan__txt">Para personas naturales con obligaciones simples.</p>
+            <ul class="plan__list">
+              <li>Hasta 3 obligaciones al mes</li>
+              <li>Calendario y alertas por correo</li>
+              <li>Comprobantes en línea</li>
+            </ul>
+            <a href="#cta" class="btn btn--outline btn--full">Empezar gratis</a>
+          </article>
+
+          <article class="plan plan--featured reveal">
+            <span class="plan__badge">Más elegido</span>
+            <h3 class="plan__name">Negocio</h3>
+            <p class="plan__price">$ 89.000<span>/mes</span></p>
+            <p class="plan__txt">Para pymes que quieren cerrar el mes sin sobresaltos.</p>
+            <ul class="plan__list">
+              <li>Obligaciones ilimitadas</li>
+              <li>Alertas por correo y WhatsApp</li>
+              <li>Pago masivo en un movimiento</li>
+              <li>Acceso para tu contador</li>
+            </ul>
+            <a href="#cta" class="btn btn--primary btn--full">Probar 30 días</a>
+          </article>
+
+          <article class="plan reveal">
+            <h3 class="plan__name">Estudio</h3>
+            <p class="plan__price">A medida<span></span></p>
+            <p class="plan__txt">Para firmas contables y grupos con varios NIT.</p>
+            <ul class="plan__list">
+              <li>Multiempresa sin límite</li>
+              <li>Roles y permisos por equipo</li>
+              <li>Integración con tu ERP</li>
+              <li>Acompañamiento dedicado</li>
+            </ul>
+            <a href="#cta" class="btn btn--outline btn--full">Hablar con ventas</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="faq" class="section">
+      <div class="container container--narrow">
+        <header class="section__head reveal">
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2 class="section__title">Lo que suelen preguntarnos</h2>
+        </header>
+
+        <div class="faq">
+          <details class="faq__item reveal">
+            <summary>¿Tributa reemplaza a mi contador?</summary>
+            <p>
+              No. Tributa automatiza el trabajo repetitivo —cálculo, recordatorios,
+              pago y archivo— para que tu contador dedique su tiempo a decisiones y
+              no a digitar formularios.
+            </p>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>¿Qué pasa si un valor calculado no coincide?</summary>
+            <p>
+              Cada cálculo muestra su desglose paso a paso. Puedes ajustarlo antes
+              de confirmar y el sistema deja registro de quién hizo el cambio.
+            </p>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>¿Mis datos están seguros?</summary>
+            <p>
+              La información viaja cifrada de extremo a extremo y se almacena
+              cifrada en reposo. Nunca compartimos datos con terceros y puedes
+              exportar o eliminar tu información cuando quieras.
+            </p>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>¿Con qué medios de pago funciona?</summary>
+            <p>
+              PSE, tarjetas débito y crédito, y transferencia bancaria. El
+              comprobante se genera automáticamente al confirmarse la transacción.
+            </p>
+          </details>
+
+          <details class="faq__item reveal">
+            <summary>¿Puedo cancelar cuando quiera?</summary>
+            <p>
+              Sí. No hay permanencia mínima. Si cancelas, conservas el acceso de
+              descarga a todo tu historial durante 12 meses.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA FINAL ============ -->
+    <section id="cta" class="cta">
+      <div class="container cta__inner reveal">
+        <h2 class="cta__title">El próximo vencimiento<br />no tiene que ser un problema.</h2>
+        <p class="cta__sub">
+          Crea tu cuenta y organiza tus obligaciones tributarias en menos de lo que
+          tardas en abrir un formulario.
+        </p>
+
+        <form class="cta__form" id="ctaForm" novalidate>
+          <label class="sr-only" for="email">Correo electrónico</label>
+          <input type="email" id="email" name="email" placeholder="tu@correo.com" required />
+          <button type="submit" class="btn btn--primary">Empezar gratis</button>
+        </form>
+        <p class="cta__msg" id="ctaMsg" role="status"></p>
+        <p class="cta__note">Sin tarjeta de crédito · Cancela cuando quieras</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#" class="logo">
+          <span class="logo__mark" aria-hidden="true"></span>
+          <span class="logo__text">Tributa</span>
+        </a>
+        <p>Pagos tributarios simples, claros y a tiempo.</p>
+      </div>
+
+      <nav class="footer__cols" aria-label="Pie de página">
+        <div>
+          <h4>Producto</h4>
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#soluciones">Soluciones</a>
+          <a href="#precios">Precios</a>
+          <a href="#simulador">Simulador</a>
+        </div>
+        <div>
+          <h4>Empresa</h4>
+          <a href="#">Sobre nosotros</a>
+          <a href="#">Blog</a>
+          <a href="#">Trabaja con nosotros</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="#">Términos</a>
+          <a href="#">Privacidad</a>
+          <a href="#">Seguridad</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>Tributa · Marca ficticia creada para una demostración de diseño.</p>
+      <p>Ningún dato de esta página corresponde a un servicio real.</p>
+    </div>
+  </footer>
+
+<script>
+/* =========================================================
+   Tributa — interacciones mínimas
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var money = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0
+  });
+
+  var num = new Intl.NumberFormat('es-CO');
+
+  /* ---------- Menú móvil ---------- */
+  var toggle = document.getElementById('navToggle');
+  var links = document.querySelector('.nav__links');
+
+  if (toggle && links) {
+    toggle.addEventListener('click', function () {
+      var open = links.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    });
+
+    links.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        links.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  /* ---------- Borde del nav al hacer scroll ---------- */
+  var nav = document.getElementById('nav');
+  var onScroll = function () {
+    if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Aparición progresiva ---------- */
+  var revealables = document.querySelectorAll('.reveal');
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, i) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        el.style.transitionDelay = Math.min(i * 60, 240) + 'ms';
+        el.classList.add('is-visible');
+        io.unobserve(el);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealables.forEach(function (el) { io.observe(el); });
+  } else {
+    revealables.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- Simulador de ahorro ---------- */
+  var declaraciones = document.getElementById('declaraciones');
+  var horas = document.getElementById('horas');
+  var costo = document.getElementById('costo');
+
+  var declaracionesOut = document.getElementById('declaracionesOut');
+  var horasOut = document.getElementById('horasOut');
+  var costoOut = document.getElementById('costoOut');
+  var ahorroOut = document.getElementById('ahorro');
+  var horasAhorroOut = document.getElementById('horasAhorro');
+
+  // Reducción de tiempo declarada en la sección de métricas.
+  var REDUCCION = 0.82;
+
+  function calcular() {
+    if (!declaraciones || !horas || !costo) return;
+
+    var d = Number(declaraciones.value);
+    var h = Number(horas.value);
+    var c = Number(costo.value);
+
+    var horasAhorradas = d * h * 12 * REDUCCION;
+    var ahorro = horasAhorradas * c;
+
+    declaracionesOut.value = num.format(d);
+    horasOut.value = num.format(h) + ' h';
+    costoOut.value = money.format(c);
+
+    ahorroOut.textContent = money.format(Math.round(ahorro));
+    horasAhorroOut.textContent = num.format(Math.round(horasAhorradas));
+  }
+
+  [declaraciones, horas, costo].forEach(function (input) {
+    if (input) input.addEventListener('input', calcular);
+  });
+  calcular();
+
+  /* ---------- Formulario de registro (demo) ---------- */
+  var form = document.getElementById('ctaForm');
+  var msg = document.getElementById('ctaMsg');
+
+  if (form && msg) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('email').value.trim();
+      var valido = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
+      msg.classList.toggle('is-error', !valido);
+      msg.textContent = valido
+        ? 'Correo válido. Esta es una demostración: el formulario no envía datos a ningún servidor.'
+        : 'Escribe un correo electrónico válido para continuar.';
+
+      if (valido) form.reset();
+    });
+  }
+})();
+</script>
+</body>
+</html>
